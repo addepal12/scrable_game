@@ -87,7 +87,7 @@ const state = {
   db, roomCode: null, playerId: null, playerName: null,
   game: null, myRack: null, pendingPlacements: [], selectedRackId: null,
   gameRef: null, shownGameOver: false, pendingBlankContext: null, isSubmitting: false,
-  unsubscribe: null, tttActive: false,
+  unsubscribe: null, tttActive: false, lastKnownTurn: null,
 };
 
 const el = (id) => document.getElementById(id);
@@ -116,6 +116,51 @@ function saveSession() {
   }));
 }
 function clearSession() { localStorage.removeItem("wordbench_session"); }
+
+/* ============================== turn ping ============================== */
+
+let pingAudioCtx = null;
+
+function ensureAudioContext() {
+  if (!pingAudioCtx) {
+    pingAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (pingAudioCtx.state === "suspended") {
+    pingAudioCtx.resume();
+  }
+}
+
+function playTurnPing() {
+  try {
+    ensureAudioContext();
+    const ctx = pingAudioCtx;
+    const now = ctx.currentTime;
+
+    // Two quick ascending beeps
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(880, now);
+    gain1.gain.setValueAtTime(0, now);
+    gain1.gain.linearRampToValueAtTime(0.3, now + 0.02);
+    gain1.gain.linearRampToValueAtTime(0, now + 0.15);
+    osc1.connect(gain1).connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.15);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(1320, now + 0.12);
+    gain2.gain.setValueAtTime(0, now + 0.12);
+    gain2.gain.linearRampToValueAtTime(0.3, now + 0.14);
+    gain2.gain.linearRampToValueAtTime(0, now + 0.3);
+    osc2.connect(gain2).connect(ctx.destination);
+    osc2.start(now + 0.12);
+    osc2.stop(now + 0.3);
+  } catch (_) { /* silently ignore */ }
+}
+
 function leaveGame() {
   if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
   if (state.tttActive) { destroyTicTacToe(); state.tttActive = false; }
@@ -124,12 +169,14 @@ function leaveGame() {
   state.pendingPlacements = [];
   state.selectedRackId = null;
   state.shownGameOver = false;
+  state.lastKnownTurn = null;
   state.gameRef = null;
   clearSession();
   showScreen("lobby");
 }
 
 async function createTable() {
+  ensureAudioContext();
   const name = el("playerName").value.trim();
   const code = sanitizeCode(el("roomCode").value);
   hideLobbyMessages();
@@ -179,6 +226,7 @@ async function createTable() {
 }
 
 async function joinTable() {
+  ensureAudioContext();
   const name = el("playerName").value.trim();
   const code = sanitizeCode(el("roomCode").value);
   hideLobbyMessages();
@@ -236,6 +284,12 @@ function subscribeToGame(code) {
       state.pendingPlacements = [];
       state.selectedRackId = null;
     }
+
+    // Turn-change ping: play a sound when it becomes this player's turn
+    if (state.lastKnownTurn !== null && data.turn === state.playerId && data.turn !== state.lastKnownTurn && data.status === "active" && !data.gameOver) {
+      playTurnPing();
+    }
+    state.lastKnownTurn = data.turn;
 
     if (data.status === "waiting") {
       el("codeDisplay").textContent = code;

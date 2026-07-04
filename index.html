@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Wordbench — a two-player word game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+
+  <!-- LOBBY SCREEN -->
+  <section id="lobby" class="screen">
+    <div class="lobby-card">
+      <h1 class="wordmark">Wordbench</h1>
+      <p class="tagline">A two-player word game, just for you and them.</p>
+
+      <label class="field">
+        <span>Your name</span>
+        <input id="playerName" type="text" maxlength="20" placeholder="e.g. Sam" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Table code</span>
+        <input id="roomCode" type="text" maxlength="12" placeholder="e.g. maple-42" autocomplete="off" />
+      </label>
+      <p class="hint">Pick any code. Share the exact same one with your partner.</p>
+
+      <div class="lobby-actions">
+        <button id="createBtn" class="btn btn-primary">Start a table</button>
+        <button id="joinBtn" class="btn btn-secondary">Join a table</button>
+      </div>
+
+      <p id="lobbyError" class="error" hidden></p>
+      <p id="lobbyStatus" class="status" hidden></p>
+    </div>
+  </section>
+
+  <!-- WAITING SCREEN -->
+  <section id="waiting" class="screen" hidden>
+    <div class="lobby-card">
+      <h2>Table set.</h2>
+      <p>Send this code to your partner:</p>
+      <div class="code-display" id="codeDisplay"></div>
+      <button id="copyCodeBtn" class="btn btn-secondary">Copy code</button>
+      <p class="hint waiting-hint">Waiting for them to join…</p>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="game" class="screen" hidden>
+    <header class="topbar">
+      <div class="wordmark small">Wordbench</div>
+      <div class="game-tabs" id="gameTabs">
+        <button class="game-tab active" data-game="wordbench">Wordbench</button>
+        <button class="game-tab" data-game="tictactoe">Tic Tac Toe</button>
+      </div>
+      <div class="scores">
+        <div class="score-pill" id="scoreMe">
+          <span class="score-name" id="nameMe">You</span>
+          <span class="score-num" id="pointsMe">0</span>
+        </div>
+        <div class="turn-indicator" id="turnIndicator">Your turn</div>
+        <div class="score-pill" id="scoreOpp">
+          <span class="score-name" id="nameOpp">Partner</span>
+          <span class="score-num" id="pointsOpp">0</span>
+        </div>
+      </div>
+      <div class="bag-count"><span id="bagCount">86</span> left in bag · <button class="btn-reset" id="resetWordbenchBtn">New game</button></div>
+    </header>
+
+    <main class="board-wrap">
+      <div id="board" class="board" aria-label="Game board"></div>
+    </main>
+
+    <div class="ttt-wrap" id="tttWrap" hidden>
+      <div class="ttt-board" id="tttBoard" aria-label="Tic Tac Toe board"></div>
+      <p class="ttt-status" id="tttStatus"></p>
+    </div>
+
+    <div id="lastMove" class="last-move" hidden></div>
+
+    <footer class="rack-area">
+      <div class="rack-controls-row">
+        <button id="shuffleBtn" class="btn btn-ghost" title="Shuffle your tiles">Shuffle</button>
+        <button id="recallBtn" class="btn btn-ghost" title="Return placed tiles to your rack">Recall</button>
+        <div class="rack" id="rack" aria-label="Your tiles"></div>
+        <button id="exchangeBtn" class="btn btn-ghost" title="Swap tiles with the bag">Exchange</button>
+        <button id="passBtn" class="btn btn-ghost" title="Skip your turn">Pass</button>
+      </div>
+      <div class="rack-controls-row main-actions">
+        <div id="turnMessage" class="turn-message"></div>
+        <button id="submitBtn" class="btn btn-primary" disabled>Play word</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- BLANK TILE MODAL -->
+  <div id="blankModal" class="modal" hidden>
+    <div class="modal-card">
+      <h3>What letter is this blank?</h3>
+      <div class="letter-grid" id="letterGrid"></div>
+      <button id="blankCancel" class="btn btn-ghost">Cancel</button>
+    </div>
+  </div>
+
+  <!-- EXCHANGE MODAL -->
+  <div id="exchangeModal" class="modal" hidden>
+    <div class="modal-card">
+      <h3>Choose tiles to exchange</h3>
+      <p class="hint">Tap tiles below, then confirm. You'll draw the same number of new ones.</p>
+      <div class="rack" id="exchangeRack"></div>
+      <div class="modal-actions">
+        <button id="exchangeCancel" class="btn btn-ghost">Cancel</button>
+        <button id="exchangeConfirm" class="btn btn-primary">Exchange</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameOverModal" class="modal" hidden>
+    <div class="modal-card">
+      <h3 id="gameOverTitle">Game over</h3>
+      <p id="gameOverBody"></p>
+      <button id="gameOverClose" class="btn btn-primary">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js?v=6"></script>
+</body>
+</html>
